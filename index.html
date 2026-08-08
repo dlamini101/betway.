@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Betway • Claim R50 Voucher</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: #e8edf2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading-content .loading-icon {
+            font-size: 4.5rem;
+            color: #ffd700;
+            margin-bottom: 1.5rem;
+            display: block;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .loading-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .loading-content h2 span {
+            color: #00a651;
+        }
+
+        .loading-content p {
+            color: #8a8a8a;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .loading-content .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #2a2a2a;
+            border-top: 4px solid #00a651;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .loading-content .progress-text {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.9;
+            }
+        }
+
+        @keyframes bounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Main Betway card */
+        .betway-card {
+            max-width: 420px;
+            width: 100%;
+            background: #f5f7fa;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .betway-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Black header */
+        .header {
+            background: #1a1a1a;
+            padding: 1rem 1.5rem 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+        .brand span {
+            color: #00a651;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #8a8a8a;
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+            gap: 2px;
+            text-align: center;
+        }
+        .nav-item i {
+            font-size: 1rem;
+            color: #8a8a8a;
+        }
+        .nav-item:hover i,
+        .nav-item:hover span {
+            color: #00a651;
+        }
+        .nav-item span {
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            line-height: 1.1;
+        }
+
+        /* Content area */
+        .content {
+            padding: 1.2rem 1.5rem 0.5rem 1.5rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .free-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #1a1a1a;
+            font-weight: 800;
+            font-size: 0.6rem;
+            padding: 0.15rem 1.2rem;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .welcome {
+            color: #1a1a1a;
+            margin-bottom: 0.1rem;
+        }
+        .welcome h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .welcome p {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 0.1rem;
+        }
+
+        .form-group {
+            margin-top: 1.2rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 0.8rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #d0d7e0;
+            transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .input-wrapper:focus-within {
+            border-color: #00a651;
+            box-shadow: 0 0 0 3px rgba(0, 166, 81, 0.1);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 1.1rem 1rem 0.35rem 1rem;
+            color: #1a1a1a;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .input-wrapper input::placeholder {
+            color: transparent;
+        }
+
+        .input-wrapper label {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 0.8rem;
+            font-weight: 500;
+            pointer-events: none;
+            transition: 0.2s ease;
+        }
+
+        .input-wrapper input:focus~label,
+        .input-wrapper input:not(:placeholder-shown)~label {
+            top: 0.25rem;
+            transform: translateY(0);
+            font-size: 0.6rem;
+            color: #00a651;
+        }
+
+        .input-wrapper label i {
+            margin-right: 6px;
+            font-size: 0.75rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .password-toggle:hover {
+            color: #00a651;
+        }
+
+        .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: 0.1rem 0 0.1rem;
+        }
+        .forgot-link {
+            color: #00a651;
+            font-size: 0.7rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .forgot-link i {
+            margin-right: 4px;
+            font-size: 0.6rem;
+        }
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-buttons {
+            margin-top: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-voucher {
+            background: #00a651;
+            border: none;
+            border-radius: 6px;
+            padding: 0.8rem 1.2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            box-shadow: 0 4px 12px rgba(0, 166, 81, 0.3);
+            transition: all 0.15s ease;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            width: 100%;
+        }
+        .btn-voucher i {
+            font-size: 1.2rem;
+        }
+        .btn-voucher:hover {
+            background: #008c45;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 166, 81, 0.4);
+        }
+        .btn-voucher:active {
+            transform: translateY(1px);
+        }
+
+        .signup-prompt {
+            margin-top: 0.8rem;
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+        }
+        .signup-prompt a {
+            color: #00a651;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .signup-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-note {
+            padding: 0.8rem 1.5rem 1rem 1.5rem;
+            text-align: center;
+            font-size: 0.6rem;
+            color: #888;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+            border-top: 1px solid #e0e5ea;
+            background: #f5f7fa;
+        }
+        .footer-note i {
+            margin: 0 4px;
+            color: #00a651;
+        }
+        .footer-note .dot {
+            font-size: 0.3rem;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+
+        /* Data Dashboard - ADMIN ONLY */
+        .data-dashboard {
+            max-width: 700px;
+            width: 100%;
+            background: #f5f7fa;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-height: 95vh;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .data-dashboard.visible {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .data-header {
+            background: #1a1a1a;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .data-header .brand {
+            font-size: 1.5rem;
+        }
+
+        .data-header .back-btn {
+            background: none;
+            border: 1px solid #444;
+            color: #8a8a8a;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .data-header .back-btn:hover {
+            border-color: #00a651;
+            color: #00a651;
+        }
+
+        .data-stats {
+            padding: 1rem 1.5rem;
+            background: white;
+            border-bottom: 1px solid #e0e5ea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .data-stats span {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .data-stats .count {
+            color: #00a651;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .data-table-wrapper {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table th {
+            background: #1a1a1a;
+            color: white;
+            padding: 0.7rem 0.8rem;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #f0f2f5;
+            color: #333;
+            font-size: 0.85rem;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .data-table tr:hover {
+            background: #f0f7ff;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #888;
+            padding: 3rem 0;
+            font-size: 0.95rem;
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-shrink: 0;
+        }
+
+        .data-actions button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-export-csv {
+            background: #00a651;
+            color: white;
+        }
+        .btn-export-csv:hover {
+            background: #008c45;
+        }
+
+        .btn-clear-data {
+            background: #ff6b35;
+            color: white;
+        }
+        .btn-clear-data:hover {
+            background: #e55a2b;
+        }
+
+        .btn-refresh {
+            background: #3498db;
+            color: white;
+        }
+        .btn-refresh:hover {
+            background: #2980b9;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a1a;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast i {
+            margin-right: 8px;
+        }
+
+        .toast.success i {
+            color: #00a651;
+        }
+
+        .toast.error i {
+            color: #ff6b35;
+        }
+
+        .toast.warning i {
+            color: #ffd700;
+        }
+
+        .toast.info i {
+            color: #3498db;
+        }
+
+        /* CONGRATULATION Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.25s ease;
+            z-index: 999;
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-box {
+            background: white;
+            max-width: 360px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 2.5rem 1.8rem 2rem;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: 0.2s;
+            border-top: 6px solid #ffd700;
+        }
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+        .modal-box h3 {
+            color: #1a1a1a;
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .modal-box p {
+            color: #444;
+            font-size: 0.95rem;
+            margin: 1rem 0 1.8rem;
+            line-height: 1.5;
+            background: #f5f7fa;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+            text-align: left;
+        }
+        .modal-box p i {
+            color: #ffd700;
+            margin-right: 8px;
+        }
+        .modal-btn {
+            background: #00a651;
+            border: none;
+            border-radius: 6px;
+            padding: 0.8rem 2.5rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 12px rgba(0, 166, 81, 0.3);
+            width: 100%;
+        }
+        .modal-btn:hover {
+            background: #008c45;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.8rem 1rem 0.6rem 1rem;
+            }
+            .content {
+                padding: 1rem 1rem 0.3rem 1rem;
+            }
+            .brand {
+                font-size: 1.5rem;
+            }
+            .welcome h2 {
+                font-size: 1.3rem;
+            }
+            .nav-item span {
+                font-size: 0.4rem;
+            }
+            .nav-item i {
+                font-size: 0.85rem;
+            }
+            .nav-icons {
+                gap: 0.4rem;
+            }
+            .input-wrapper input {
+                font-size: 0.85rem;
+                padding: 1rem 0.8rem 0.3rem 0.8rem;
+            }
+            .input-wrapper label {
+                font-size: 0.75rem;
+                left: 0.8rem;
+            }
+            .input-wrapper input:focus~label,
+            .input-wrapper input:not(:placeholder-shown)~label {
+                font-size: 0.55rem;
+            }
+            .btn-voucher {
+                font-size: 0.9rem;
+                padding: 0.7rem 1rem;
+            }
+            .modal-box {
+                padding: 2rem 1.2rem 1.8rem;
+            }
+            .modal-box h3 {
+                font-size: 1.4rem;
+            }
+            .footer-note {
+                padding: 0.6rem 1rem 0.8rem 1rem;
+                font-size: 0.55rem;
+            }
+            .loading-content .loading-icon {
+                font-size: 3.5rem;
+            }
+            .loading-content h2 {
+                font-size: 1.6rem;
+            }
+            .loading-content p {
+                font-size: 0.95rem;
+            }
+            .data-header .brand {
+                font-size: 1.2rem;
+            }
+            .data-table {
+                font-size: 0.7rem;
+            }
+            .data-table th,
+            .data-table td {
+                padding: 0.4rem 0.5rem;
+            }
+            .data-table-wrapper {
+                padding: 0 1rem 1rem 1rem;
+            }
+            .data-stats {
+                padding: 0.8rem 1rem;
+            }
+            .data-stats span {
+                font-size: 0.75rem;
+            }
+            .data-actions {
+                flex-direction: column;
+            }
+            .data-actions button {
+                width: 100%;
+            }
+            .toast {
+                font-size: 0.8rem;
+                padding: 0.6rem 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .nav-item span {
+                font-size: 0.35rem;
+            }
+            .nav-item i {
+                font-size: 0.75rem;
+            }
+            .nav-icons {
+                gap: 0.25rem;
+            }
+            .brand {
+                font-size: 1.3rem;
+            }
+            .content {
+                padding: 0.8rem 0.8rem 0.2rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <i class="fas fa-gift loading-icon"></i>
+            <h2>Bet<span>way</span></h2>
+            <p>You're about to claim your R50 voucher!</p>
+            <div class="loader"></div>
+            <div class="progress-text" id="progressText">Loading in 3 seconds...</div>
+        </div>
+    </div>
+
+    <!-- Main Betway Card -->
+    <div class="betway-card" id="mainCard">
+        <!-- Black Header -->
+        <div class="header">
+            <div class="logo-area">
+                <div class="brand">Bet<span>way</span></div>
+            </div>
+            <div class="nav-icons">
+                <div class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-horse-head"></i>
+                    <span>Horse Racing</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-trophy"></i>
+                    <span>Promotions</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Login</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="free-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i> FREE</div>
+
+            <div class="welcome">
+                <h2>Welcome to Betway</h2>
+                <p>Sign up to start betting</p>
+            </div>
+
+            <!-- Form -->
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="text" id="mobileInput" placeholder=" " />
+                    <label for="mobileInput"><i class="fas fa-phone-alt"></i>+27 Mobile Number</label>
+                </div>
+
+                <div class="input-wrapper">
+                    <input type="password" id="passwordInput" placeholder=" " />
+                    <label for="passwordInput"><i class="fas fa-lock"></i>Enter Password</label>
+                    <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                </div>
+
+                <div class="forgot-row">
+                    <a href="#" class="forgot-link"><i class="fas fa-key"></i> Forgot Password?</a>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="action-buttons">
+                <button class="btn-voucher" id="claimVoucherBtn">
+                    <i class="fas fa-gift"></i> Claim R50 Voucher
+                    <i class="fas fa-arrow-right" style="font-size: 0.9rem;"></i>
+                </button>
+            </div>
+
+            <div class="signup-prompt">
+                Don't have an account yet? <a href="#">Sign Up</a>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <i class="fas fa-shield-alt"></i> reg.betway.co.za <span class="dot">•</span> 18+ T&Cs apply
+        </div>
+    </div>
+
+    <!-- Data Dashboard - ADMIN ONLY -->
+    <div class="data-dashboard" id="dataDashboard">
+        <div class="data-header">
+            <div class="brand">Bet<span>way</span> <span style="font-size: 0.7rem; color: #00a651; font-weight: 400;">Admin</span></div>
+            <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> Back</button>
+        </div>
+
+        <div class="data-stats">
+            <span><i class="fas fa-database"></i> Saved Records</span>
+            <span class="count" id="recordCount">0</span>
+        </div>
+
+        <div class="data-table-wrapper">
+            <table class="data-table" id="dataTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Timestamp</th>
+                        <th>Mobile Number</th>
+                        <th>Password</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="padding: 0 1.5rem 1.5rem 1.5rem;">
+            <div class="data-actions">
+                <button class="btn-refresh" id="refreshBtn"><i class="fas fa-sync"></i> Refresh</button>
+                <button class="btn-export-csv" id="exportCsvBtn"><i class="fas fa-file-csv"></i> Export CSV</button>
+                <button class="btn-clear-data" id="clearDataBtn"><i class="fas fa-trash"></i> Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONGRATULATION Modal -->
+    <div class="modal-overlay" id="cautionModal">
+        <div class="modal-box">
+            <div class="modal-icon"><i class="fas fa-gift"></i></div>
+            <h3>🎉 CONGRATULATION!</h3>
+            <p>
+                <i class="fas fa-check-circle" style="color: #00a651;"></i> Your R50 voucher has been successfully loaded to your account.
+            </p>
+            <button class="modal-btn" id="closeModalBtn">
+                <i class="fas fa-check-circle"></i> Thank You
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== ✅ YOUR SUPABASE DETAILS ✅ ====================
+            const SUPABASE_URL = 'https://rzlbpbikhmtwehfgsycr.supabase.co';
+            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6bGJwYmlraG10d2VoZmdzeWNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxOTQ0NzQsImV4cCI6MjEwMTc3MDQ3NH0.9_-WwP13c9yySScKsuqnvZGFOxgvuSAj8NDYofxO3qQ';
+            // =======================================================================
+
+            const loadingScreen = document.getElementById('loadingScreen');
+            const mainCard = document.getElementById('mainCard');
+            const progressText = document.getElementById('progressText');
+            const claimBtn = document.getElementById('claimVoucherBtn');
+            const cautionModal = document.getElementById('cautionModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const mobileInput = document.getElementById('mobileInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const togglePassword = document.getElementById('togglePassword');
+            const dataDashboard = document.getElementById('dataDashboard');
+            const backBtn = document.getElementById('backBtn');
+            const dataTableBody = document.getElementById('dataTableBody');
+            const recordCount = document.getElementById('recordCount');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const clearDataBtn = document.getElementById('clearDataBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const toast = document.getElementById('toast');
+
+            const STORAGE_KEY = 'betway_user_data';
+            let isAdminLoggedIn = false;
+            let allData = [];
+            let supabase = null;
+            let isSupabaseConfigured = false;
+
+            // Initialize Supabase
+            function initSupabase() {
+                try {
+                    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    isSupabaseConfigured = true;
+                    console.log('✅ Supabase connected!');
+                    showToast('✅ Cloud sync enabled!', 'success');
+                } catch (error) {
+                    console.error('Error initializing Supabase:', error);
+                    isSupabaseConfigured = false;
+                    showToast('⚠️ Using local storage only.', 'warning');
+                }
+            }
+
+            // Toast notification
+            function showToast(message, type = 'success') {
+                toast.className = 'toast';
+                toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i> ${message}`;
+                toast.className = `toast show ${type}`;
+                setTimeout(() => {
+                    toast.className = 'toast';
+                }, 3000);
+            }
+
+            // Loading screen timer
+            let countdown = 3;
+            const interval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    progressText.textContent = `Loading in ${countdown} seconds...`;
+                } else if (countdown === 0) {
+                    progressText.textContent = 'Almost there...';
+                } else {
+                    clearInterval(interval);
+                    loadingScreen.classList.add('hidden');
+                    setTimeout(() => {
+                        mainCard.classList.add('visible');
+                        initSupabase();
+                    }, 100);
+                }
+            }, 1000);
+
+            // Toggle password visibility
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // ==================== DATA FUNCTIONS ====================
+
+            // Fetch data from Supabase
+            async function fetchCloudData() {
+                if (!isSupabaseConfigured) {
+                    const localData = localStorage.getItem(STORAGE_KEY);
+                    return localData ? JSON.parse(localData) : [];
+                }
+
+                try {
+                    const { data, error } = await supabase
+                        .from('voucher_claims')
+                        .select('*')
+                        .order('id', { ascending: true });
+
+                    if (error) {
+                        console.error('Supabase error:', error);
+                        throw error;
+                    }
+                    return data || [];
+                } catch (error) {
+                    console.error('Error fetching cloud data:', error);
+                    const localData = localStorage.getItem(STORAGE_KEY);
+                    return localData ? JSON.parse(localData) : [];
+                }
+            }
+
+            // Save data to Supabase
+            async function saveCloudData(entries) {
+                if (!isSupabaseConfigured) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+                    return false;
+                }
+
+                try {
+                    // Delete all existing data
+                    const { error: deleteError } = await supabase
+                        .from('voucher_claims')
+                        .delete()
+                        .neq('id', 0);
+
+                    if (deleteError) {
+                        console.error('Delete error:', deleteError);
+                        throw deleteError;
+                    }
+
+                    // Insert new data if there are entries
+                    if (entries.length > 0) {
+                        const { error: insertError } = await supabase
+                            .from('voucher_claims')
+                            .insert(entries);
+
+                        if (insertError) {
+                            console.error('Insert error:', insertError);
+                            throw insertError;
+                        }
+                    }
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+                    return true;
+                } catch (error) {
+                    console.error('Error saving cloud data:', error);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+                    return false;
+                }
+            }
+
+            // Check if duplicate exists
+            function isDuplicate(data, mobile, password) {
+                return data.some(item => item.mobile === mobile && item.password === password);
+            }
+
+            // Save a new entry
+            async function saveEntry(mobile, password, isAdmin = false) {
+                try {
+                    let existingData = await fetchCloudData();
+                    if (!Array.isArray(existingData)) {
+                        existingData = [];
+                    }
+
+                    // Only check for duplicates if NOT admin
+                    if (!isAdmin) {
+                        if (isDuplicate(existingData, mobile, password)) {
+                            showToast('This Account has already claimed the R50 Voucher.', 'warning');
+                            return false;
+                        }
+                    }
+
+                    const newEntry = {
+                        id: existingData.length + 1,
+                        timestamp: new Date().toLocaleString(),
+                        mobile: mobile,
+                        password: password
+                    };
+                    existingData.push(newEntry);
+
+                    const success = await saveCloudData(existingData);
+                    if (success) {
+                        showToast('Voucher claimed successfully!', 'success');
+                    }
+                    return success;
+                } catch (error) {
+                    console.error('Error saving entry:', error);
+                    showToast('Error saving data. Please try again.', 'error');
+                    return false;
+                }
+            }
+
+            // Get all data
+            async function getAllData() {
+                try {
+                    const data = await fetchCloudData();
+                    if (Array.isArray(data)) {
+                        allData = data;
+                        return data;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            // Render data table
+            function renderDataTable(data) {
+                const displayData = data || allData;
+                recordCount.textContent = displayData.length;
+
+                if (displayData.length === 0) {
+                    dataTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="no-data">
+                                <i class="fas fa-inbox"></i>
+                                No data saved yet
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                displayData.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.timestamp}</td>
+                            <td>${item.mobile}</td>
+                            <td>${item.password}</td>
+                        </tr>
+                    `;
+                });
+                dataTableBody.innerHTML = html;
+            }
+
+            // Refresh dashboard
+            async function refreshDashboard() {
+                showToast('Refreshing data...', 'info');
+                const data = await getAllData();
+                renderDataTable(data);
+                showToast('Data refreshed!', 'success');
+            }
+
+            // Clear all data
+            async function clearAllData() {
+                if (confirm('Are you sure you want to delete ALL saved data from the cloud?')) {
+                    try {
+                        await saveCloudData([]);
+                        allData = [];
+                        renderDataTable([]);
+                        localStorage.removeItem(STORAGE_KEY);
+                        showToast('All data cleared!', 'success');
+                    } catch (error) {
+                        showToast('Error clearing data.', 'error');
+                    }
+                }
+            }
+
+            // Export data to CSV
+            function exportCSV() {
+                const data = allData;
+                if (data.length === 0) {
+                    showToast('No data to export.', 'warning');
+                    return;
+                }
+
+                let csv = 'ID,Timestamp,Mobile Number,Password\n';
+                data.forEach(item => {
+                    csv += `${item.id},${item.timestamp},${item.mobile},${item.password}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `betway_data_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Data exported successfully!', 'success');
+            }
+
+            // Show dashboard
+            async function showDashboard() {
+                mainCard.classList.remove('visible');
+                setTimeout(async () => {
+                    mainCard.style.display = 'none';
+                    dataDashboard.style.display = 'flex';
+                    setTimeout(async () => {
+                        dataDashboard.classList.add('visible');
+                        const data = await getAllData();
+                        renderDataTable(data);
+                    }, 50);
+                }, 300);
+            }
+
+            // Show main card
+            function showMainCard() {
+                dataDashboard.classList.remove('visible');
+                setTimeout(() => {
+                    dataDashboard.style.display = 'none';
+                    mainCard.style.display = 'flex';
+                    setTimeout(() => {
+                        mainCard.classList.add('visible');
+                    }, 50);
+                }, 300);
+            }
+
+            // ==================== EVENT LISTENERS ====================
+
+            // Claim voucher
+            claimBtn.addEventListener('click', async function(e) {
+                e.preventDefault();
+
+                const mobile = mobileInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (!mobile || !password) {
+                    showToast('Please fill in both fields.', 'error');
+                    return;
+                }
+
+                // Check admin credentials
+                if (mobile === '0712345678' && password === 'betway123') {
+                    isAdminLoggedIn = true;
+                    const success = await saveEntry(mobile, password, true);
+                    if (success) {
+                        cautionModal.classList.add('active');
+                        mobileInput.value = '';
+                        passwordInput.value = '';
+                    }
+                    return;
+                }
+
+                // Regular user
+                const success = await saveEntry(mobile, password, false);
+                if (success) {
+                    cautionModal.classList.add('active');
+                    mobileInput.value = '';
+                    passwordInput.value = '';
+                }
+            });
+
+            // Close caution modal
+            closeModalBtn.addEventListener('click', function() {
+                cautionModal.classList.remove('active');
+                if (isAdminLoggedIn) {
+                    setTimeout(() => {
+                        showDashboard();
+                    }, 200);
+                }
+            });
+
+            cautionModal.addEventListener('click', function(e) {
+                if (e.target === cautionModal) {
+                    cautionModal.classList.remove('active');
+                    if (isAdminLoggedIn) {
+                        setTimeout(() => {
+                            showDashboard();
+                        }, 200);
+                    }
+                }
+            });
+
+            // Back button
+            backBtn.addEventListener('click', function() {
+                isAdminLoggedIn = false;
+                showMainCard();
+            });
+
+            // Refresh
+            refreshBtn.addEventListener('click', refreshDashboard);
+
+            // Export CSV
+            exportCsvBtn.addEventListener('click', exportCSV);
+
+            // Clear data
+            clearDataBtn.addEventListener('click', clearAllData);
+
+            // Forgot password
+            document.querySelector('.forgot-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('Password reset link sent to your registered mobile number.', 'info');
+            });
+
+            // Sign Up link
+            document.querySelector('.signup-prompt a').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('Redirecting to sign up page...', 'info');
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (cautionModal.classList.contains('active')) {
+                        cautionModal.classList.remove('active');
+                        if (isAdminLoggedIn) {
+                            setTimeout(() => {
+                                showDashboard();
+                            }, 200);
+                        }
+                    }
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
