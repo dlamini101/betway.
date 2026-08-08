@@ -988,12 +988,12 @@
                 try {
                     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                     isSupabaseConfigured = true;
-                    console.log('✅ Supabase connected!');
-                    showToast('✅ Cloud sync enabled!', 'success');
+                    console.log('connected!');
+                    
                 } catch (error) {
                     console.error('Error initializing Supabase:', error);
                     isSupabaseConfigured = false;
-                    showToast('⚠️ Using local storage only.', 'warning');
+                    
                 }
             }
 
